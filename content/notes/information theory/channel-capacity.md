@@ -1,6 +1,6 @@
 ---
 title: 5. Channel Capacity
-description: How much information can be reliably sent through a noisy channel? The definition of channel capacity, examples (BSC, BEC, Z-channel, noisy typewriter), symmetric channels, the channel coding theorem, Hamming codes, feedback, and source-channel separation.
+description: How much information can be reliably sent through a noisy channel? The definition of channel capacity, examples (BSC, BEC, Z-channel, noisy typewriter), symmetric and additive-noise channels, joint typicality, the channel coding theorem and its converse, cascades and data processing, feedback, and source-channel separation.
 date: 2026-11-19
 lastmod: 2026-11-28
 draft: false
@@ -19,7 +19,7 @@ The way out is to stop using every possible input. We pick a subset of inputs th
 
 Restricting the inputs has a cost, because fewer usable inputs means fewer different messages. So the question of this note is: **how many inputs can we keep while still being able to tell them apart?** If we use the channel $n$ times, the answer turns out to grow exponentially with $n$, like $2^{nC}$. The exponent $C$ is the **channel capacity**. It is the number of bits that each use of the channel can reliably carry. The main result of the note is that $C$ can be computed from a simple formula involving mutual information.
 
-This note follows Chapter 7 of Cover & Thomas, *Elements of Information Theory* (second edition), section by section. It is referred to below as "the book".
+This note follows Chapter 7 of Cover & Thomas, *Elements of Information Theory* (second edition), referred to below as "the book". It covers what Problem Set 4 and the practice Midterm 2 use: computing the capacity of a given channel, joint typicality, the channel coding theorem and its converse, cascades and processing of the output, and the results on feedback, noise with memory and source-channel separation. It leaves out Hamming codes and the design of practical codes (book Section 7.11), and it states the source-channel separation theorem without proof.
 
 > [!tip] How to read this note
 > Short calculations are shown in the text, because they are the quickest way to see where a formula comes from. Longer proofs are in collapsed boxes titled **Proof**. Before each of those, the text explains what the result says and why it is believable, so you can skip every box and still follow the note.
@@ -32,6 +32,7 @@ This note follows Chapter 7 of Cover & Thomas, *Elements of Information Theory* 
 > - **Binary entropy** $H(p)=-p\log p-(1-p)\log(1-p)$: the entropy of a coin that lands heads with probability $p$. It is $0$ at $p=0$ or $p=1$ and largest ($1$ bit) at $p=\tfrac12$.
 > - **Conditional entropy** $H(Y|X)$: the uncertainty that remains about $Y$ once $X$ is known. It is an average over the values of $X$: $H(Y|X)=\sum_x p(x)\,H(Y|X=x)$.
 > - **Mutual information** $I(X;Y)=H(Y)-H(Y|X)$: the number of bits that knowing one variable tells us about the other. It is $0$ when they are independent.
+> - **Relative entropy** $D(p\|q)=\sum_y p(y)\log\frac{p(y)}{q(y)}$: how different the distribution $p$ is from $q$. It is never negative, and it is zero only when $p=q$.
 > - **Typical sequences (the AEP).** A long sequence of $n$ independent draws of $X$ is almost certainly one of about $2^{nH(X)}$ "typical" sequences, all roughly equally likely. See [[asymptotic-equipartition-property|the asymptotic equipartition property]].
 > - **Markov chain** $X \to Y \to Z$: $Z$ depends on $X$ only through $Y$. The **data processing inequality** then says $I(X;Z)\le I(X;Y)$: processing cannot create information. **Fano's inequality** says that if $X$ can be guessed from $Y$ with small error probability, then $H(X|Y)$ is small. See [[information-inequalities-data-processing-fano|inequalities, data processing and Fano]].
 > - **Notation.** $X^n=(X_1,\ldots,X_n)$ is a block of $n$ symbols. *i.i.d.* means independent and identically distributed. Bernoulli($p$) is a bit that equals $1$ with probability $p$. $\oplus$ is addition modulo 2 (XOR), so $1\oplus 1=0$.
@@ -69,7 +70,11 @@ A discrete memoryless channel is abbreviated **DMC**. Every channel in this note
 The channel $p(y|x)$ is given to us. The one thing we choose is how often we send each input symbol. This choice is a probability distribution $p(x)$ on the input alphabet, called the **input distribution**. Once $p(x)$ is fixed, the pair $(X, Y)$ has a joint distribution $p(x)p(y|x)$, and we can compute the mutual information $I(X;Y)$: the number of bits that one output symbol tells us about one input symbol.
 
 > **Definition.** The **information capacity** of a discrete memoryless channel is
-> $$\boxed{C = \max_{p(x)} I(X; Y)}$$
+>
+> $$
+> \boxed{C = \max_{p(x)} I(X; Y)}
+> $$
+>
 > where the maximum is over all input distributions $p(x)$.
 
 In words: try every way of using the input symbols, and keep the one that makes the output as informative as possible about the input.
@@ -253,7 +258,11 @@ $$
 
 > [!exercise] HW4 Problem 4: The Z-channel (book Problem 7.8)
 > The Z-channel has binary input and output alphabets and transition probabilities $p(y|x)$ given by the matrix
-> $$Q = \begin{pmatrix} 1 & 0 \\ 1/2 & 1/2 \end{pmatrix}, \qquad x, y \in \{0, 1\}.$$
+>
+> $$
+> Q = \begin{pmatrix} 1 & 0 \\ 1/2 & 1/2 \end{pmatrix}, \qquad x, y \in \{0, 1\}.
+> $$
+>
 > Find the capacity of the Z-channel and the maximizing input probability distribution.
 
 > [!note]- Solution to Problem 4
@@ -262,13 +271,21 @@ $$
 > 1. *Noise.* Input $0$ produces no uncertainty. Input $1$ produces one full bit of uncertainty. So $H(Y|X) = (1-\pi)\cdot 0 + \pi \cdot 1 = \pi$.
 > 2. *Output.* $\Pr(Y=1) = \pi/2$, so $H(Y) = H(\pi/2)$.
 >
-> $$I(X;Y) = H(\pi/2) - \pi.$$
+> $$
+> I(X;Y) = H(\pi/2) - \pi.
+> $$
 >
 > Set the derivative to zero, using $H'(q) = \log\frac{1-q}{q}$:
-> $$\frac12\log\frac{1-\pi/2}{\pi/2} - 1 = 0 \quad\Longrightarrow\quad \frac{1-\pi/2}{\pi/2} = 4 \quad\Longrightarrow\quad \pi^* = \frac25 .$$
+>
+> $$
+> \frac12\log\frac{1-\pi/2}{\pi/2} - 1 = 0 \quad\Longrightarrow\quad \frac{1-\pi/2}{\pi/2} = 4 \quad\Longrightarrow\quad \pi^* = \frac25 .
+> $$
 >
 > The maximizing input distribution is $\Pr(X=0) = \tfrac35$, $\Pr(X=1) = \tfrac25$, and
-> $$C = H(1/5) - \tfrac25 = \log 5 - 2 \approx 0.322 \text{ bits}.$$
+>
+> $$
+> C = H(1/5) - \tfrac25 = \log 5 - 2 \approx 0.322 \text{ bits}.
+> $$
 
 The capacity is $\log 5 - 2 \approx 0.322$ bits, reached when $1$ is sent with probability $\pi = \tfrac25$. Notice what is different from the earlier examples: here the noise term $H(Y|X) = \pi$ depends on the input distribution, because only input $1$ is noisy. Sending $1$ more often makes the output more varied, but it also adds more noise. The best choice balances the two. The curve below shows $I(X;Y)$ for every $\pi$.
 
@@ -276,11 +293,52 @@ The capacity is $\log 5 - 2 \approx 0.322$ bits, reached when $1$ is sent with p
 
 The best input uses the noisy symbol $1$ only $40\%$ of the time. A uniform input would give $H(1/4)-\tfrac12\approx 0.311$ bits, slightly less. When one input is noisier than the others, it pays to use it less often.
 
+The next problem is the same channel with a general probability $\alpha$ that a $1$ gets through, followed by a version in which the receiver can also see the noise.
+
+> [!exercise] HW4 Problem 6: Binary multiplier channel (book Problem 7.23)
+> **(a)** Consider the channel $Y = XZ$, where $X$ and $Z$ are independent binary random variables that take on values $0$ and $1$. $Z$ is Bernoulli($\alpha$), that is, $\Pr(Z = 1) = \alpha$. Find the capacity of this channel and the maximizing distribution on $X$.
+>
+> **(b)** Now suppose that the receiver can observe $Z$ as well as $Y$. What is the capacity?
+
+> [!note]- Solution to Problem 6
+> **(a)** If $X=0$ then $Y=0$. If $X=1$ then $Y = Z$. This is a Z-channel in which input $1$ gets through with probability $\alpha$. Let $\pi = \Pr(X=1)$.
+>
+> - *Noise.* $H(Y|X) = \pi H(\alpha)$.
+> - *Output.* $\Pr(Y=1) = \alpha\pi$, so $H(Y) = H(\alpha\pi)$.
+>
+> $$
+> I(X;Y) = H(\alpha\pi) - \pi H(\alpha).
+> $$
+>
+> Setting the derivative to zero gives $\log\frac{1-\alpha\pi}{\alpha\pi} = \frac{H(\alpha)}{\alpha}$. Solving for $\pi$, the maximizing distribution is
+>
+> $$
+> \Pr(X=1) = \pi^* = \frac{1}{\alpha\bigl(1 + 2^{H(\alpha)/\alpha}\bigr)},
+> $$
+>
+> and substituting back,
+>
+> $$
+> C = \log\Bigl(1 + 2^{-H(\alpha)/\alpha}\Bigr).
+> $$
+>
+> *Check.* For $\alpha = \tfrac12$ this gives $\pi^* = \tfrac25$ and $C = \log(1+\tfrac14) = \log 5 - 2$, matching the Z-channel above.
+>
+> **(b)** Now the receiver knows $Z$. When $Z = 0$, $Y=0$ whatever was sent, and nothing gets through. When $Z = 1$, $Y = X$ exactly. So
+>
+> $$
+> I(X;Y,Z) = I(X;Y|Z) = \alpha H(X) \le \alpha,
+> $$
+>
+> and $C = \alpha$ with a uniform input. With $Z$ visible, the channel behaves like an erasure channel with erasure probability $1-\alpha$.
+
 ---
 
 ## 3. Symmetric Channels
 
 The BSC and the noisy typewriter were easy for the same two reasons. Step 1 of the recipe was easy because every input suffers the same noise. Step 2 was easy because a uniform input produced a uniform output. Whenever both of these hold, the capacity can be read directly off the transition matrix.
+
+### 3.1 Reading the capacity off the matrix
 
 Consider the channel with transition matrix
 
@@ -323,7 +381,11 @@ $$
 is weakly symmetric (each column sums to $\tfrac23$) but not symmetric.
 
 > **Theorem.** For a weakly symmetric channel,
-> $$\boxed{C = \log|\mathcal{Y}| - H(\text{row of the transition matrix})}$$
+>
+> $$
+> \boxed{C = \log|\mathcal{Y}| - H(\text{row of the transition matrix})}
+> $$
+>
 > and the uniform input achieves it.
 
 **What it means.** In a weakly symmetric channel every input suffers exactly the same amount of noise, so there is no reason to prefer one input over another, and we use them all equally. The formula is the same subtraction as for the BSC:
@@ -340,9 +402,7 @@ No optimization is needed. The noise cost is the entropy of one row.
 | The $2\times 3$ matrix above | $(\tfrac13, \tfrac16, \tfrac12)$ | $\log 3 - H(\tfrac13, \tfrac16, \tfrac12) \approx 0.13$ bits |
 | BSC | $(1-p,\ p)$ | $1 - H(p)$ |
 | Noisy typewriter | $(\tfrac12, \tfrac12, 0, \ldots, 0)$ | $\log 26 - 1$ |
-| Additive noise, $Y = X + Z \bmod c$ | distribution of $Z$ | $\log c - H(Z)$ |
-
-In the last row, $X$ and the noise $Z$ take values in $\{0, 1, \ldots, c-1\}$, $Z$ is independent of $X$, and addition "mod $c$" wraps around like a clock: after $c-1$ comes $0$. The noisy typewriter is the case $c = 26$, where $Z$ is $0$ or $1$ with probability $\tfrac12$ each.
+| Additive noise, $Y = X + Z \bmod m$ (Section 3.3) | distribution of $Z$ | $\log m - H(Z)$ |
 
 The BEC and the Z-channel are not weakly symmetric, which is why each needed its own calculation.
 
@@ -350,13 +410,22 @@ The BEC and the Z-channel are not weakly symmetric, which is why each needed its
 > Calculate the capacity of the following channels with probability transition matrices.
 >
 > **(a)** $\mathcal{X} = \mathcal{Y} = \{0, 1, 2\}$
-> $$p(y|x) = \begin{pmatrix} 1/3 & 1/3 & 1/3 \\ 1/3 & 1/3 & 1/3 \\ 1/3 & 1/3 & 1/3 \end{pmatrix}$$
+>
+> $$
+> p(y|x) = \begin{pmatrix} 1/3 & 1/3 & 1/3 \\ 1/3 & 1/3 & 1/3 \\ 1/3 & 1/3 & 1/3 \end{pmatrix}
+> $$
 >
 > **(b)** $\mathcal{X} = \mathcal{Y} = \{0, 1, 2\}$
-> $$p(y|x) = \begin{pmatrix} 1/2 & 1/2 & 0 \\ 0 & 1/2 & 1/2 \\ 1/2 & 0 & 1/2 \end{pmatrix}$$
+>
+> $$
+> p(y|x) = \begin{pmatrix} 1/2 & 1/2 & 0 \\ 0 & 1/2 & 1/2 \\ 1/2 & 0 & 1/2 \end{pmatrix}
+> $$
 >
 > **(c)** $\mathcal{X} = \mathcal{Y} = \{0, 1, 2, 3\}$
-> $$p(y|x) = \begin{pmatrix} p & 1-p & 0 & 0 \\ 1-p & p & 0 & 0 \\ 0 & 0 & q & 1-q \\ 0 & 0 & 1-q & q \end{pmatrix}$$
+>
+> $$
+> p(y|x) = \begin{pmatrix} p & 1-p & 0 & 0 \\ 1-p & p & 0 & 0 \\ 0 & 0 & q & 1-q \\ 0 & 0 & 1-q & q \end{pmatrix}
+> $$
 
 > [!note]- Solution to Problem 1(a)
 > The channel is symmetric with $\mathbf{r}=(\tfrac13,\tfrac13,\tfrac13)$, so $C = \log 3 - \log 3 = 0$.
@@ -365,24 +434,120 @@ The BEC and the Z-channel are not weakly symmetric, which is why each needed its
 
 > [!note]- Solution to Problem 1(b)
 > Every row and every column is a permutation of $(\tfrac12, \tfrac12, 0)$, so the channel is symmetric and
-> $$C = \log 3 - H(\tfrac12,\tfrac12,0) = \log 3 - 1 \approx 0.585 \text{ bits},$$
+>
+> $$
+> C = \log 3 - H(\tfrac12,\tfrac12,0) = \log 3 - 1 \approx 0.585 \text{ bits},
+> $$
+>
 > achieved by the uniform input. This is a noisy typewriter with three keys.
 
 > [!note]- Solution to Problem 1(c)
 > The matrix has two blocks. Inputs $\{0,1\}$ form a binary symmetric channel, and so do inputs $\{2,3\}$. Since $H(p) = H(1-p)$, their capacities are $C_1 = 1-H(p)$ and $C_2 = 1-H(q)$. Outputs from different blocks never mix, so the receiver always knows **which block** was used. That choice carries information too.
 >
 > Let $\pi$ be the probability of using block 1. The information splits into "which block" plus "what was sent inside the block":
-> $$I(X;Y) = H(\pi) + \pi\, I_1 + (1-\pi)\, I_2 \le H(\pi) + \pi C_1 + (1-\pi) C_2,$$
+>
+> $$
+> I(X;Y) = H(\pi) + \pi\, I_1 + (1-\pi)\, I_2 \le H(\pi) + \pi C_1 + (1-\pi) C_2,
+> $$
+>
 > with equality when the input is uniform inside each block.
 >
 > Setting the derivative in $\pi$ to zero gives $\log\frac{1-\pi}{\pi} = C_2 - C_1$, so $\pi^* = \dfrac{2^{C_1}}{2^{C_1}+2^{C_2}}$ and
-> $$C = \log\bigl(2^{C_1} + 2^{C_2}\bigr) = \log\bigl(2^{1-H(p)} + 2^{1-H(q)}\bigr).$$
+>
+> $$
+> C = \log\bigl(2^{C_1} + 2^{C_2}\bigr) = \log\bigl(2^{1-H(p)} + 2^{1-H(q)}\bigr).
+> $$
 >
 > *Checks.* If $p=q=1$, then $C=\log 4 = 2$ bits (a noiseless four-symbol channel). If $p=q=\tfrac12$, then $C = \log 2 = 1$ bit: the bits inside each block are destroyed, but the choice of block still gets through. Note that $C$ is larger than $\max\{C_1, C_2\}$.
+
+### 3.2 Sum of channels
+
+Part (c) of the problem is an instance of a general fact. Suppose a channel is made of two separate channels, with capacities $C_1$ and $C_2$, whose input alphabets do not overlap and whose output alphabets do not overlap. On each use the sender picks one of the two and sends a symbol through it. The transition matrix then has two blocks, as in part (c), and the same calculation gives
+
+$$
+\boxed{2^{C} = 2^{C_1} + 2^{C_2}}
+$$
+
+with the first channel used a fraction $\frac{2^{C_1}}{2^{C_1}+2^{C_2}}$ of the time.
+
+**What it means.** $2^C$ is the number of inputs that one use of a channel can effectively tell apart. The receiver always knows which of the two channels was used, so their distinguishable inputs never get mixed up and the two counts simply add. The capacity is larger than both $C_1$ and $C_2$, because the choice of channel carries information too. For example, two noiseless binary channels side by side give $2 + 2 = 4$ inputs, which is $2$ bits.
+
+### 3.3 Additive noise modulo $m$
+
+One family of symmetric channels appears so often that it deserves its own formula. The input $X$ and the noise $Z$ take values in $\{0, 1, \ldots, m-1\}$, the noise is independent of the input, and the output is
+
+$$
+Y = X + Z \pmod m .
+$$
+
+Addition "mod $m$" wraps around like a clock: after $m-1$ comes $0$. Follow the recipe.
+
+1. *Noise.* Once $X$ is known, the only thing unknown about $Y$ is $Z$. So $H(Y|X) = H(Z)$, for any $p(x)$.
+2. *Output.* $Y$ has $m$ values, so $H(Y) \le \log m$. A uniform input makes the output uniform, because a uniform number plus an independent shift, taken mod $m$, is still uniform.
+
+$$
+\boxed{C = \log m - H(Z)}
+$$
+
+and the uniform input achieves it. In the transition matrix, row $x$ is the distribution of $Z$ shifted cyclically by $x$ places, so the rows are permutations of each other, and so are the columns. This is the symmetric-channel formula with $H(\mathbf{r}) = H(Z)$.
+
+**What it means.** The output can carry $\log m$ bits, and the noise takes away its own entropy, whatever its shape. The BSC is the case $m = 2$ with $Z \sim$ Bernoulli($p$). The noisy typewriter is the case $m = 26$, where $Z$ is $0$ or $1$ with probability $\tfrac12$ each.
+
+The practice midterm problem below is of this kind. It also asks for the input that maximizes a different quantity, $H(X,Y)$. The method for such questions is always the same: expand the quantity with the chain rule and see which terms the input distribution can change.
+
+> [!exercise] Practice Midterm 2, Problem 1: Noisy clock (12 points)
+> Consider the channel $Y = X + Z \pmod{12}$, where $X \in \{0, 1, 2, \ldots, 11\}$, and $Z$ is uniformly distributed on $\{-1, 0, 1\}$ independently of $X$. Note that $Y \in \{0, 1, 2, \ldots, 11\}$ also.
+>
+> **(a)** Find $H(Y|X)$.
+>
+> **(b)** Find the input distribution $p(x)$ that maximizes $H(X,Y)$, and give the resulting value of $H(X,Y)$.
+>
+> **(c)** Find the input distribution $p(x)$ that maximizes $I(X;Y)$, and find the capacity of the channel.
+
+> [!note]- Solution to Practice Midterm 2, Problem 1
+> Think of a clock with 12 hours. The channel moves the hand one hour back, leaves it, or moves it one hour forward, each with probability $\tfrac13$.
+>
+> **(a)** Given $X = x$, the output is one of the three hours $x-1$, $x$, $x+1$, each with probability $\tfrac13$. So $H(Y \mid X = x) = \log 3$ for every $x$, and
+>
+> $$
+> H(Y|X) = \log 3 \approx 1.585 \text{ bits},
+> $$
+>
+> whatever the input distribution is.
+>
+> **(b)** By the chain rule,
+>
+> $$
+> H(X,Y) = H(X) + H(Y|X) = H(X) + \log 3 .
+> $$
+>
+> The second term does not depend on $p(x)$, so we maximize $H(X)$. That is done by the uniform distribution, $p(x) = \tfrac1{12}$ for every $x$, and only by it. The value is
+>
+> $$
+> H(X,Y) = \log 12 + \log 3 = \log 36 \approx 5.17 \text{ bits}.
+> $$
+>
+> **(c)** This is additive noise modulo $12$ (Section 3.3):
+>
+> $$
+> I(X;Y) = H(Y) - H(Y|X) = H(Y) - \log 3 \le \log 12 - \log 3 = \log 4 = 2 \text{ bits}.
+> $$
+>
+> Equality needs $Y$ to be uniform, and the uniform input $p(x) = \tfrac1{12}$ makes it uniform. So
+>
+> $$
+> C = 2 \text{ bits per use},
+> $$
+>
+> achieved by the uniform input.
+>
+> *A remark.* The uniform input is not the only one that works. Use only the four hours $\{0, 3, 6, 9\}$, each with probability $\tfrac14$. Their sets of possible outputs are $\{11,0,1\}$, $\{2,3,4\}$, $\{5,6,7\}$ and $\{8,9,10\}$, which do not overlap and together cover the clock, so $Y$ is again uniform and $I(X;Y) = 2$ bits. The receiver can then tell which hour was sent with no error at all. This is the noisy typewriter idea of Section 2.3: $\log 4 = 2$ bits per use with zero error. In part (b), by contrast, the uniform input is the only maximizer, because $H(X) = \log 12$ only for the uniform distribution.
 
 ---
 
 ## 4. Properties of Channel Capacity
+
+### 4.1 General facts
 
 A few general facts follow directly from the definition $C = \max_{p(x)} I(X;Y)$.
 
@@ -395,6 +560,33 @@ A few general facts follow directly from the definition $C = \max_{p(x)} I(X;Y)$
 Properties 4 and 5 are what make capacity computable. Together with the bounds in 2 and 3, they guarantee that the maximum exists and is finite. And because the function is a single hill, any local maximum is the global maximum. So when we set a derivative to zero, as in the Z-channel, the point we find is the true maximum.
 
 In general there is no closed formula for $C$. It is computed numerically, for example by gradient search or by the Blahut-Arimoto algorithm, an iterative method designed for this problem. The channels in this note are special: symmetry or a small number of parameters lets us solve them by hand.
+
+### 4.2 Checking that an input distribution is optimal
+
+Because $I(X;Y)$ is concave in $p(x)$, there is a simple test for whether a given input distribution is the best one. Write $p^*(y) = \sum_x p^*(x)\,p(y|x)$ for the output distribution that $p^*(x)$ produces.
+
+> **Theorem (optimality condition).** An input distribution $p^*(x)$ achieves capacity if and only if there is a number $C$ such that
+>
+> $$
+> D\bigl(p(y|x)\,\|\,p^*(y)\bigr) \;\begin{cases} = C & \text{for every } x \text{ with } p^*(x) > 0, \\ \le C & \text{for every } x \text{ with } p^*(x) = 0. \end{cases}
+> $$
+>
+> The number $C$ is then the capacity.
+
+**What it means.** The relative entropy $D\bigl(p(y|x)\,\|\,p(y)\bigr)$ measures how much the outputs produced by input $x$ stand out from the overall mix of outputs. It is the number of bits the receiver gains when $x$ is sent. Mutual information is the average of these gains,
+
+$$
+I(X;Y) = \sum_x p(x)\, D\bigl(p(y|x)\,\|\,p(y)\bigr).
+$$
+
+At the best input distribution, every input that is used is equally informative. If one input were more informative than the others, we would gain by using it more often. An input that is not used must be no more informative than the ones that are. These are the Kuhn-Tucker (KKT) conditions for maximizing a concave function over probability distributions.
+
+The condition is used to *check* an answer, not to find one. Take the Z-channel of Section 2.6 with $\Pr(X=1) = \tfrac25$. The output distribution is $p^*(0) = \tfrac45$, $p^*(1) = \tfrac15$.
+
+- Input $0$ always gives output $0$: $\;D = 1\cdot\log\frac{1}{4/5} = \log\tfrac54$.
+- Input $1$ gives $0$ or $1$ with probability $\tfrac12$ each: $\;D = \tfrac12\log\frac{1/2}{4/5} + \tfrac12\log\frac{1/2}{1/5} = \tfrac12\log\tfrac{25}{16} = \log\tfrac54$.
+
+Both equal $\log\tfrac54 = \log 5 - 2 \approx 0.322$ bits, so $\pi = \tfrac25$ is optimal and that number is the capacity. For a symmetric channel with the uniform input, all the relative entropies are equal by symmetry, which is another way to see that the uniform input is optimal.
 
 ---
 
@@ -451,11 +643,22 @@ In the language of the introduction, the codebook *is* the nonconfusable subset 
 There are three ways to measure how often a code fails, and all three appear later.
 
 - The **conditional probability of error** for message $i$ is the chance of a wrong guess when $i$ was sent:
-  $$\lambda_i = \Pr\bigl(g(Y^n) \ne i \mid X^n = x^n(i)\bigr).$$
+
+  $$
+  \lambda_i = \Pr\bigl(g(Y^n) \ne i \mid X^n = x^n(i)\bigr).
+  $$
+
 - The **maximal probability of error** is the worst case over messages:
-  $$\lambda^{(n)} = \max_{i} \lambda_i .$$
+
+  $$
+  \lambda^{(n)} = \max_{i} \lambda_i .
+  $$
+
 - The **average probability of error** is the plain average over messages:
-  $$P_e^{(n)} = \frac1M \sum_{i=1}^M \lambda_i .$$
+
+  $$
+  P_e^{(n)} = \frac1M \sum_{i=1}^M \lambda_i .
+  $$
 
 If the message $W$ is chosen uniformly, then $P_e^{(n)}$ is exactly $\Pr(\hat W \ne W)$. An average is never larger than a maximum, so $P_e^{(n)} \le \lambda^{(n)}$.
 
@@ -464,7 +667,10 @@ The maximal error is the stronger guarantee: it says that *every* message is pro
 ### 6.3 Rate and achievability
 
 > **Definition.** The **rate** of an $(M, n)$ code is
-> $$R = \frac{\log M}{n}\quad\text{bits per channel use}.$$
+>
+> $$
+> R = \frac{\log M}{n}\quad\text{bits per channel use}.
+> $$
 
 Choosing one of $M$ messages conveys $\log M$ bits. The code spends $n$ channel uses to deliver them. So the rate is the number of message bits delivered per symbol sent through the channel. It says how much of what we send is message and how much is protection. It is not measured in seconds.
 
@@ -475,7 +681,6 @@ Choosing one of $M$ messages conveys $\log M$ bits. The code spends $n$ channel 
 | Send one raw bit | $2$ | $1$ | $1$ |
 | Repeat a bit 3 times | $2$ | $3$ | $\tfrac13 \approx 0.33$ |
 | Repeat a bit 5 times | $2$ | $5$ | $\tfrac15 = 0.2$ |
-| Hamming code (Section 10) | $16$ | $7$ | $\tfrac47 \approx 0.57$ |
 
 Turning the formula around, a code of rate $R$ and block length $n$ has $M=2^{nR}$ codewords. We call it a $(2^{nR}, n)$ code. (When $2^{nR}$ is not a whole number, round it up.) This is the most useful way to think about rate: **the number of messages grows exponentially with the block length, and the rate is the exponent.** This matches the count of Section 5, where the number of distinguishable sequences was $2^{nI(X;Y)}$.
 
@@ -504,7 +709,11 @@ The preview in Section 5 spoke of an output "falling in the cloud" of an input s
 Recall from the AEP that a sequence $x^n$ is typical when its probability is close to $2^{-nH(X)}$. Equivalently, its **empirical entropy** $-\frac1n \log p(x^n)$, the surprise per symbol, is close to $H(X)$. Joint typicality asks for this three times.
 
 > **Definition.** Fix a joint distribution $p(x,y)$ and a small $\epsilon > 0$. A pair of sequences $(x^n, y^n)$ is **jointly typical** if
-> $$\Bigl|-\tfrac1n \log p(x^n) - H(X)\Bigr| < \epsilon,\qquad \Bigl|-\tfrac1n \log p(y^n) - H(Y)\Bigr| < \epsilon,\qquad \Bigl|-\tfrac1n \log p(x^n,y^n) - H(X,Y)\Bigr| < \epsilon ,$$
+>
+> $$
+> \Bigl|-\tfrac1n \log p(x^n) - H(X)\Bigr| < \epsilon,\qquad \Bigl|-\tfrac1n \log p(y^n) - H(Y)\Bigr| < \epsilon,\qquad \Bigl|-\tfrac1n \log p(x^n,y^n) - H(X,Y)\Bigr| < \epsilon ,
+> $$
+>
 > where $p(x^n,y^n) = \prod_{i=1}^n p(x_i,y_i)$. The set of all jointly typical pairs is written $A_\epsilon^{(n)}$.
 
 In words: $x^n$ looks like a typical input, $y^n$ looks like a typical output, and the two together look like a typical input-output pair. The third condition is the important one. It says that $y^n$ matches $x^n$ position by position in the way the channel would produce. In the picture of Section 5, it says that $y^n$ lies in the cloud of $x^n$.
@@ -516,7 +725,10 @@ In words: $x^n$ looks like a typical input, $y^n$ looks like a typical output, a
 > 1. $\Pr\bigl((X^n, Y^n) \in A_\epsilon^{(n)}\bigr) \to 1$ as $n \to \infty$.
 > 2. $|A_\epsilon^{(n)}| \le 2^{n(H(X,Y)+\epsilon)}$.
 > 3. If $\tilde X^n$ and $\tilde Y^n$ are drawn **independently** of each other, with the same individual distributions as $X^n$ and $Y^n$, then
-> $$\Pr\bigl((\tilde X^n, \tilde Y^n) \in A_\epsilon^{(n)}\bigr) \le 2^{-n(I(X;Y)-3\epsilon)} .$$
+>
+> $$
+> \Pr\bigl((\tilde X^n, \tilde Y^n) \in A_\epsilon^{(n)}\bigr) \le 2^{-n(I(X;Y)-3\epsilon)} .
+> $$
 
 **What it means.** Each part answers a question about the test.
 
@@ -540,12 +752,179 @@ There is also a view from the receiver's side. Fix the received sequence $y^n$. 
 > **Part 1.** $-\frac1n\log p(X^n) = \frac1n\sum_i -\log p(X_i)$ is an average of i.i.d. terms with mean $H(X)$. By the law of large numbers it is within $\epsilon$ of $H(X)$ with probability close to $1$. The same holds for $Y^n$ with mean $H(Y)$, and for the pair with mean $H(X,Y)$. For large $n$ each of the three conditions fails with probability below $\epsilon/3$, so the probability that at least one fails is below $\epsilon$. Hence all three hold with probability at least $1-\epsilon$.
 >
 > **Part 2.** Every jointly typical pair has probability at least $2^{-n(H(X,Y)+\epsilon)}$, and probabilities sum to at most $1$:
-> $$1 \ge \sum_{A_\epsilon^{(n)}} p(x^n,y^n) \ge |A_\epsilon^{(n)}|\; 2^{-n(H(X,Y)+\epsilon)} \quad\Longrightarrow\quad |A_\epsilon^{(n)}| \le 2^{n(H(X,Y)+\epsilon)} .$$
+>
+> $$
+> 1 \ge \sum_{A_\epsilon^{(n)}} p(x^n,y^n) \ge |A_\epsilon^{(n)}|\; 2^{-n(H(X,Y)+\epsilon)} \quad\Longrightarrow\quad |A_\epsilon^{(n)}| \le 2^{n(H(X,Y)+\epsilon)} .
+> $$
 >
 > **Part 3.** For independent $\tilde X^n, \tilde Y^n$, the probability of a pair is $p(x^n)p(y^n)$. Add this up over the jointly typical pairs. For each of them $p(x^n) \le 2^{-n(H(X)-\epsilon)}$ and $p(y^n) \le 2^{-n(H(Y)-\epsilon)}$, and by part 2 there are at most $2^{n(H(X,Y)+\epsilon)}$ of them. So
-> $$\Pr\bigl((\tilde X^n,\tilde Y^n)\in A_\epsilon^{(n)}\bigr) \le 2^{n(H(X,Y)+\epsilon)}\, 2^{-n(H(X)-\epsilon)}\, 2^{-n(H(Y)-\epsilon)} = 2^{-n(I(X;Y)-3\epsilon)} .$$
+>
+> $$
+> \Pr\bigl((\tilde X^n,\tilde Y^n)\in A_\epsilon^{(n)}\bigr) \le 2^{n(H(X,Y)+\epsilon)}\, 2^{-n(H(X)-\epsilon)}\, 2^{-n(H(Y)-\epsilon)} = 2^{-n(I(X;Y)-3\epsilon)} .
+> $$
 >
 > The same steps with the inequalities reversed give a matching lower bound for large $n$: the probability is at least $(1-\epsilon)\,2^{-n(I(X;Y)+3\epsilon)}$. So $2^{-nI(X;Y)}$ is the right order, not just an upper bound.
+
+The count behind part 3 works for any number of sequences. The next problem does it for three.
+
+> [!exercise] HW4 Problem 8: Joint typicality for three variables
+> Let $(X_i, Y_i, Z_i)$ be i.i.d. according to $p(x,y,z)$.
+>
+> **Definition of joint typicality.** The **empirical entropy** of a sequence is its surprise per symbol:
+>
+> $$
+> -\tfrac1n\log p(x^n).
+> $$
+>
+> A triple $(x^n, y^n, z^n)$ is **jointly typical** if the empirical entropy of each of the seven combinations is within $\epsilon$ of its true value. The seven combinations are $X$, $Y$, $Z$, the three pairs, and the triple. For example, two of the seven conditions are
+>
+> $$
+> \begin{aligned}
+> \Bigl|-\tfrac1n \log p(x^n, y^n) - H(X,Y)\Bigr| &< \epsilon, \\[4pt]
+> \Bigl|-\tfrac1n \log p(x^n, y^n, z^n) - H(X,Y,Z)\Bigr| &< \epsilon .
+> \end{aligned}
+> $$
+>
+> The set of jointly typical triples is written $A_\epsilon^{(n)}$.
+>
+> **Question.** Now draw three sequences $\tilde{X}^n$, $\tilde{Y}^n$, $\tilde{Z}^n$ **independently** of each other, each with the same distribution as before:
+>
+> $$
+> (\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \sim p(x^n)\,p(y^n)\,p(z^n).
+> $$
+>
+> Find (bounds on) the probability that they are jointly typical,
+>
+> $$
+> \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr),
+> $$
+>
+> in terms of the entropies $H(X)$, $H(Y)$, $H(Z)$, $H(X,Y)$, $H(X,Z)$, $H(Y,Z)$ and $H(X,Y,Z)$.
+
+> [!note]- Solution to Problem 8
+> **Answer.** Write $T = H(X) + H(Y) + H(Z) - H(X,Y,Z)$. For every $n$,
+>
+> $$
+> \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr) \;\le\; 2^{-n(T - 4\epsilon)},
+> $$
+>
+> and for $n$ large enough,
+>
+> $$
+> \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr) \;\ge\; (1-\epsilon)\,2^{-n(T + 4\epsilon)} .
+> $$
+>
+> So the probability is about $2^{-nT}$.
+>
+> **The plan.** The probability we want is a sum over all jointly typical triples. Under independent sampling, a triple $(x^n, y^n, z^n)$ is drawn with probability $p(x^n)\,p(y^n)\,p(z^n)$, so
+>
+> $$
+> \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr) = \sum_{(x^n,y^n,z^n)\,\in\, A_\epsilon^{(n)}} p(x^n)\,p(y^n)\,p(z^n).
+> $$
+>
+> A sum is (number of terms) $\times$ (size of a typical term). So we need two things: how large each term is (Step 1), and how many terms there are (Steps 2 and 3). Step 4 multiplies them.
+>
+> **Step 1: the size of each term.** Take any triple in $A_\epsilon^{(n)}$. One of the seven conditions in the definition is
+>
+> $$
+> \Bigl|-\tfrac1n\log p(x^n) - H(X)\Bigr| < \epsilon .
+> $$
+>
+> Remove the absolute value, multiply by $-n$, and raise $2$ to both sides:
+>
+> $$
+> 2^{-n(H(X)+\epsilon)} \;<\; p(x^n) \;<\; 2^{-n(H(X)-\epsilon)} .
+> $$
+>
+> The conditions for $Y$ and $Z$ give the same bounds for $p(y^n)$ and $p(z^n)$. Multiplying the three,
+>
+> $$
+> 2^{-n(H(X)+H(Y)+H(Z)+3\epsilon)} \;<\; p(x^n)\,p(y^n)\,p(z^n) \;<\; 2^{-n(H(X)+H(Y)+H(Z)-3\epsilon)} .
+> $$
+>
+> The condition for the triple gives, in the same way, bounds on the *true* joint probability:
+>
+> $$
+> 2^{-n(H(X,Y,Z)+\epsilon)} \;<\; p(x^n,y^n,z^n) \;<\; 2^{-n(H(X,Y,Z)-\epsilon)} .
+> $$
+>
+> We do not sample from this joint distribution, but we use it in the next two steps to count the typical triples.
+>
+> **Step 2: there are not too many typical triples.** The true joint probabilities of all triples add up to $1$, so those of the typical triples add up to at most $1$. Each of them is larger than $2^{-n(H(X,Y,Z)+\epsilon)}$ by Step 1. Hence
+>
+> $$
+> 1 \;\ge\; \sum_{A_\epsilon^{(n)}} p(x^n,y^n,z^n) \;\ge\; \bigl|A_\epsilon^{(n)}\bigr|\; 2^{-n(H(X,Y,Z)+\epsilon)},
+> $$
+>
+> which gives
+>
+> $$
+> \bigl|A_\epsilon^{(n)}\bigr| \;\le\; 2^{n(H(X,Y,Z)+\epsilon)} .
+> $$
+>
+> **Step 3: there are not too few typical triples.** First, a triple drawn from the *true* joint distribution is almost surely typical. Each of the seven conditions is about a sample average. For example, since the symbols are i.i.d.,
+>
+> $$
+> -\tfrac1n\log p(X^n) = \frac1n\sum_{i=1}^n \bigl(-\log p(X_i)\bigr),
+> $$
+>
+> which is an average of i.i.d. terms with mean $H(X)$. By the law of large numbers it is within $\epsilon$ of $H(X)$ with probability at least $1 - \tfrac{\epsilon}{7}$ once $n$ is large enough. The same holds for the other six conditions. By the union bound, the chance that at least one of the seven fails is at most $\epsilon$, so
+>
+> $$
+> \Pr\bigl((X^n,Y^n,Z^n) \in A_\epsilon^{(n)}\bigr) \;\ge\; 1 - \epsilon \qquad\text{for large } n .
+> $$
+>
+> Now each typical triple has true probability smaller than $2^{-n(H(X,Y,Z)-\epsilon)}$ by Step 1, so
+>
+> $$
+> 1 - \epsilon \;\le\; \sum_{A_\epsilon^{(n)}} p(x^n,y^n,z^n) \;\le\; \bigl|A_\epsilon^{(n)}\bigr|\; 2^{-n(H(X,Y,Z)-\epsilon)},
+> $$
+>
+> which gives
+>
+> $$
+> \bigl|A_\epsilon^{(n)}\bigr| \;\ge\; (1-\epsilon)\,2^{n(H(X,Y,Z)-\epsilon)} .
+> $$
+>
+> **Step 4: multiply.** *Upper bound.* Use the largest possible number of terms (Step 2) and the largest possible size of a term (Step 1):
+>
+> $$
+> \begin{aligned}
+> \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr)
+> &= \sum_{A_\epsilon^{(n)}} p(x^n)\,p(y^n)\,p(z^n) \\
+> &\le 2^{n(H(X,Y,Z)+\epsilon)} \cdot 2^{-n(H(X)+H(Y)+H(Z)-3\epsilon)} \\
+> &= 2^{-n(T - 4\epsilon)} .
+> \end{aligned}
+> $$
+>
+> *Lower bound.* Use the smallest number of terms (Step 3) and the smallest size of a term (Step 1):
+>
+> $$
+> \begin{aligned}
+> \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr)
+> &\ge (1-\epsilon)\,2^{n(H(X,Y,Z)-\epsilon)} \cdot 2^{-n(H(X)+H(Y)+H(Z)+3\epsilon)} \\
+> &= (1-\epsilon)\,2^{-n(T + 4\epsilon)} .
+> \end{aligned}
+> $$
+>
+> The $4\epsilon$ is one $\epsilon$ from counting the triples plus three from the three single probabilities. The upper bound holds for every $n$. The lower bound needs $n$ large, because Step 3 used the law of large numbers.
+>
+> **What it means.** There are about $2^{nH(X,Y,Z)}$ typical triples, and independent sampling hits each one with probability about $2^{-nH(X)}\cdot 2^{-nH(Y)}\cdot 2^{-nH(Z)}$. This is the count used for pairs in the joint AEP, with one more variable.
+>
+> Only the three single entropies and the triple entropy appear. The three pair entropies are part of the definition of typicality, but the proof never uses those conditions, so they do not enter the answer.
+>
+> **The exponent is a relative entropy.** $T$ is the relative entropy between the true joint distribution and the product of its marginals:
+>
+> $$
+> \begin{aligned}
+> D\bigl(p(x,y,z)\,\|\,p(x)p(y)p(z)\bigr) &= \sum_{x,y,z} p(x,y,z)\log\frac{p(x,y,z)}{p(x)\,p(y)\,p(z)} \\
+> &= -H(X,Y,Z) + H(X) + H(Y) + H(Z) = T .
+> \end{aligned}
+> $$
+>
+> The second line splits the logarithm into four terms, and each one is an entropy. So $T \ge 0$, and $T = 0$ only when $X$, $Y$, $Z$ are independent. In that case independent sampling *is* the true distribution and the probability does not decay. The more dependent the three variables are, the faster three independent sequences stop looking jointly typical.
+>
+> $T$ can also be written with mutual informations, $T = I(X;Y) + I(X,Y;Z)$. For two variables it reduces to $I(X;Y)$, which is the exponent in the joint AEP.
 
 ---
 
@@ -569,19 +948,11 @@ Capacity is therefore a sharp threshold. Below $C$, the error can be made as sma
 
 This section proves achievability. Section 9 proves the converse.
 
-### 8.2 Why the result is surprising
+### 8.2 The idea of the proof
 
-The theorem goes against intuition. If the channel introduces errors, how can we correct them all? Anything extra that we send to correct the errors passes through the same channel and is damaged too, and whatever we send to correct *that* is damaged again, without end.
+The theorem goes against intuition: anything extra that we send to correct errors passes through the same channel and is damaged too. Shannon's way out rests on three ideas. First, we do not ask for zero errors, only for an error probability below any target we name. Second, we use the channel many times in a row, so that the law of large numbers makes the noise predictable in bulk. A BSC with $p = 0.1$ flips *about* $10\%$ of a long block and almost never $30\%$. Third, we choose the codewords at random and compute the error probability averaged over all such choices. If the average is small, at least one particular code must be good.
 
-Shannon's way out rests on three ideas. Each one relaxes the problem a little.
-
-1. **Allow a small but nonzero probability of error.** We do not ask for zero errors. We ask for an error probability below any target we name, such as one in a billion.
-2. **Use the channel many times in a row.** Over a long block the law of large numbers takes effect, and the noise becomes predictable in bulk. A BSC with $p = 0.1$ flips *about* $10\%$ of a long block, and almost never $30\%$. We do not know which bits flip, but we know roughly how many.
-3. **Choose the code at random, and average.** We do not design a clever code. We pick the codewords by chance and compute the error probability averaged over all such choices. If the average is small, at least one particular code must be good.
-
-### 8.3 The idea of the proof
-
-The proof puts the three ideas together with one decoding rule, **jointly typical decoding**: the receiver looks for a codeword that is jointly typical with the received sequence. If exactly one codeword passes the test, the receiver declares it to be the one that was sent.
+The proof puts these together with one decoding rule, **jointly typical decoding**: the receiver looks for a codeword that is jointly typical with the received sequence. If exactly one codeword passes the test, the receiver declares it to be the one that was sent.
 
 Why this works follows directly from the joint AEP.
 
@@ -601,7 +972,11 @@ Jointly typical decoding is not the best possible decoder. The best one picks th
 
 > [!note]- Proof: achievability
 > **Random codebook.** Fix an input distribution $p(x)$. Generate $2^{nR}$ codewords of length $n$, drawing every symbol of every codeword independently from $p(x)$. Write them as the rows of a matrix:
-> $$\mathcal{C} = \begin{pmatrix} x_1(1) & x_2(1) & \cdots & x_n(1) \\ \vdots & \vdots & \ddots & \vdots \\ x_1(2^{nR}) & x_2(2^{nR}) & \cdots & x_n(2^{nR}) \end{pmatrix}.$$
+>
+> $$
+> \mathcal{C} = \begin{pmatrix} x_1(1) & x_2(1) & \cdots & x_n(1) \\ \vdots & \vdots & \ddots & \vdots \\ x_1(2^{nR}) & x_2(2^{nR}) & \cdots & x_n(2^{nR}) \end{pmatrix}.
+> $$
+>
 > Every entry is i.i.d. from $p(x)$. The codebook $\mathcal{C}$ is revealed to both sender and receiver, who also know the channel $p(y|x)$.
 >
 > **Encoding.** A message $W$ is chosen uniformly from $\{1, \ldots, 2^{nR}\}$. The sender transmits the $W$-th row, $X^n(W)$.
@@ -611,13 +986,20 @@ Jointly typical decoding is not the best possible decoder. The best one picks th
 > **Averaging over codebooks.** Let $\mathcal{E} = \{\hat W \ne W\}$. We compute $\Pr(\mathcal{E})$ averaged over the message *and* over the random choice of codebook. Because all codewords are generated in the same way, this average does not depend on which message was sent. So we may assume $W = 1$.
 >
 > **The two ways to fail.** Let $E_i$ be the event that codeword $i$ is jointly typical with $Y^n$. An error happens if the true codeword fails the test ($E_1^c$) or if some wrong codeword passes ($E_2 \cup \cdots \cup E_{2^{nR}}$). By the **union bound** (the probability that at least one of several events happens is at most the sum of their probabilities),
-> $$\Pr(\mathcal{E}) \le \Pr(E_1^c) + \sum_{i=2}^{2^{nR}} \Pr(E_i).$$
+>
+> $$
+> \Pr(\mathcal{E}) \le \Pr(E_1^c) + \sum_{i=2}^{2^{nR}} \Pr(E_i).
+> $$
 >
 > - By part 1 of the joint AEP, $\Pr(E_1^c) \le \epsilon$ for large $n$.
 > - For $i \ne 1$, the codeword $X^n(i)$ was generated independently of $X^n(1)$, so it is independent of $Y^n$. By part 3, $\Pr(E_i) \le 2^{-n(I(X;Y) - 3\epsilon)}$.
 >
 > Therefore
-> $$\Pr(\mathcal{E}) \le \epsilon + \bigl(2^{nR}-1\bigr)\,2^{-n(I(X;Y)-3\epsilon)} \le \epsilon + 2^{-n(I(X;Y) - R - 3\epsilon)} \le 2\epsilon$$
+>
+> $$
+> \Pr(\mathcal{E}) \le \epsilon + \bigl(2^{nR}-1\bigr)\,2^{-n(I(X;Y)-3\epsilon)} \le \epsilon + 2^{-n(I(X;Y) - R - 3\epsilon)} \le 2\epsilon
+> $$
+>
 > for large $n$, provided $R < I(X;Y) - 3\epsilon$. So for any $R < I(X;Y)$ we can choose $\epsilon$ and $n$ to make the average error at most $2\epsilon$.
 >
 > **Three clean-up steps.**
@@ -628,11 +1010,7 @@ Jointly typical decoding is not the best possible decoder. The best one picks th
 >
 > The result is a code of rate $R - \frac1n$ with maximal error $\lambda^{(n)} \le 4\epsilon$. Since $\epsilon$ was arbitrary, every rate below $C$ is achievable.
 
-### 8.4 What the proof does and does not give
-
-Random coding is the method of *proof*, not a method of signaling. Codes are chosen at random only to make the mathematics symmetric and to show that a good code exists. Once we know one exists, sender and receiver can simply agree in advance to use the best $(2^{nR}, n)$ code, which could in principle be found by exhaustive search.
-
-The theorem does not tell us how to build a practical code. A randomly generated codebook is likely to be good, but it has no structure. Decoding it means searching a table with $2^{nR}$ entries, which is exponentially large. Ever since Shannon's paper, researchers have looked for *structured* codes that are easy to encode and decode and still come close to capacity. Section 10 describes the simplest example, the Hamming code.
+Random coding is a method of proof. It shows that a good code exists, but it does not say how to build one that can be encoded and decoded efficiently.
 
 ---
 
@@ -696,9 +1074,13 @@ $$
 
 > [!note]- Proof: the two lemmas used in the converse
 > **Fano's inequality in this setting.** $W$ takes one of $2^{nR}$ values and $\hat W$ is a guess of it with $\Pr(\hat W \ne W) = P_e^{(n)}$. Fano's inequality for an alphabet of size $2^{nR}$ gives
-> $$H(W|\hat W) \le 1 + P_e^{(n)} \log 2^{nR} = 1 + P_e^{(n)}\, nR .$$
+>
+> $$
+> H(W|\hat W) \le 1 + P_e^{(n)} \log 2^{nR} = 1 + P_e^{(n)}\, nR .
+> $$
 >
 > **Using the channel many times does not raise the capacity per use.** Let $Y^n$ be the result of passing $X^n$ through a discrete memoryless channel of capacity $C$. Then $I(X^n;Y^n) \le nC$ for every distribution $p(x^n)$, even one in which the inputs depend on each other:
+>
 > $$
 > \begin{aligned}
 > I(X^n;Y^n) &= H(Y^n) - H(Y^n|X^n) \\
@@ -708,91 +1090,121 @@ $$
 > &= \sum_{i=1}^n I(X_i;Y_i) \le nC.
 > \end{aligned}
 > $$
+>
 > The second line is the chain rule for entropy. The third uses the definition of a memoryless channel: $Y_i$ depends only on $X_i$. The fourth holds because the entropy of a collection of variables is at most the sum of their individual entropies.
 >
 > **Data processing in the general case.** $W \to X^n \to Y^n \to \hat W$ is a Markov chain, so $I(W;\hat W) \le I(X^n;Y^n)$.
 
 This result is called the *weak* converse. A *strong* converse also holds: above capacity the error probability does not merely stay positive, it goes to $1$ exponentially fast as $n$ grows. So capacity is a very sharp dividing line. Below it, the error can be driven to $0$. Above it, the error is driven to $1$. That is the curve drawn in the figure of Section 8.1.
 
-### 9.3 Equality in the converse: what a good code looks like
+---
 
-The converse is a chain of inequalities. A code that operates at capacity must make every one of them hold with (almost) equality. Reading off what each equality requires tells us what such a code must look like.
+## 10. Cascades and Processing the Output
 
-- Equality in (a), data processing, requires that the codewords are all distinct and that the decoder's output keeps everything the received sequence says about the message.
-- Equality in (b) requires $H(Y^n) = \sum_i H(Y_i)$, which holds only if the output symbols $Y_i$ are **independent** of each other.
-- Equality in (c) requires $I(X_i;Y_i) = C$, which holds only if each position of the codebook uses the input symbols with the capacity-achieving frequencies $p^*(x)$.
-
-So to an observer who does not know the codebook, the output of a capacity-achieving code looks like i.i.d. noise drawn from
+Two questions come up again and again in problems. Can the receiver improve a channel by processing its output before decoding? And what is the capacity of two channels connected in a row? Both are answered by the data processing inequality: if $X \to Y \to Z$ is a Markov chain, then
 
 $$
-p^*(y) = \sum_x p^*(x)\,p(y|x),
+I(X;Z) \le I(X;Y) \qquad\text{and}\qquad I(X;Z) \le I(Y;Z).
 $$
 
-the output distribution that $p^*(x)$ produces. The output looks completely random, even though it is carrying a message.
+### 10.1 Processing the output cannot help
 
-We can check this on two examples.
+> [!exercise] HW4 Problem 2: Preprocessing the output (book Problem 7.1)
+> One is given a communication channel with transition probabilities $p(y|x)$ and channel capacity $C = \max_{p(x)} I(X;Y)$. A helpful statistician preprocesses the output by forming $\tilde{Y} = g(Y)$. He claims that this will strictly improve the capacity.
+>
+> **(a)** Show that he is wrong.
+>
+> **(b)** Under what conditions does he not strictly decrease the capacity?
 
-1. **Noisy typewriter.** The code that uses every other key has 13 codewords of block length 1 and achieves capacity $\log 13$. If the 13 keys are used equally often, the printed letter is uniform over all 26 letters, as predicted.
-2. **Binary symmetric channel.** Any input sequence can turn into any output sequence with positive probability, so no two codewords can be told apart with *zero* error. A zero-error code does not exist here. Still, the conclusion carries over: the output of a good code looks like i.i.d. fair coin flips. And in the cloud picture of Section 5, at rates close to capacity the clouds (the decoding sets of the codewords) cover almost all of the possible output sequences, with almost no gaps. Above capacity there is no room left, the clouds must overlap, and the error can no longer be made small.
+> [!note]- Solution to Problem 2
+> **(a)** $X \to Y \to \tilde{Y}$ is a Markov chain ($\tilde Y$ depends on $X$ only through $Y$), so by the data processing inequality $I(X; \tilde{Y}) \leq I(X; Y)$ for every $p(x)$. Taking the maximum over $p(x)$ on both sides, the new capacity is at most $C$. Whatever $g$ computes, the decoder could have computed itself.
+>
+> **(b)** The capacity is unchanged when $I(X;\tilde Y) = I(X;Y)$ for a capacity-achieving input distribution. This happens exactly when $X \to \tilde Y \to Y$ is also a Markov chain: $\tilde Y$ keeps everything $Y$ says about $X$. A one-to-one function $g$ is the simplest example.
+
+### 10.2 Two channels in a row
+
+In a **cascade**, the output $Y$ of a first channel is fed directly into a second channel, which produces $Z$. The second channel sees only $Y$, so $X \to Y \to Z$ is a Markov chain.
+
+![Top: a plain cascade, where the output of channel 1 goes straight into channel 2, has capacity at most the smaller of the two capacities. Bottom: with a relay that decodes whole blocks and encodes them again, the capacity equals the smaller of the two.](channel-cascade.svg)
+
+Let the two channels have capacities $C_1$ and $C_2$. There are two results, and the difference between them is what the practice midterm problem below asks about.
+
+- **Plain cascade.** The capacity is at most $\min(C_1, C_2)$, and it can be strictly smaller.
+- **Decode and re-encode.** If a relay between the channels decodes the message and encodes it again, the capacity is exactly $\min(C_1, C_2)$.
+
+**What it means.** A chain is never stronger than its weaker link: bits that do not get through one of the channels cannot get to the end. Whether the chain is *as* strong as its weaker link depends on what happens in the middle. In a plain cascade the noise of the first channel is passed on to the second and the two noises pile up. A relay that decodes removes the noise of the first channel before the second one adds its own.
+
+For example, put two binary symmetric channels with flip probability $p = 0.1$ in a row. A bit arrives flipped when exactly one of the two channels flips it, which has probability $2p(1-p) = 0.18$. So the plain cascade is a BSC with flip probability $0.18$ and capacity $1 - H(0.18) \approx 0.32$ bits. Each channel alone has capacity $1 - H(0.1) \approx 0.53$ bits, and that is what a decoding relay achieves.
+
+> [!exercise] Practice Midterm 2, Problem 3: Cascade channel (10 points)
+> A channel consists of the cascade of two discrete memoryless channels (DMCs): the input $X$ enters DMC 1, its output $Y$ enters DMC 2, and the output of DMC 2 is $Z$. The capacities of DMC 1 and DMC 2 are $C_1$ and $C_2$, respectively. As usual in such a configuration, $X \to Y \to Z$ forms a Markov chain.
+>
+> **(a)** Prove that the capacity $C$ of the cascade channel satisfies the bound
+>
+> $$
+> C \le \min(C_1, C_2).
+> $$
+>
+> **(b)** What is the capacity of the cascade channel if we decode the output of the first channel and re-encode before we send it on the second channel?
+
+> [!note]- Solution to Practice Midterm 2, Problem 3
+> **(a)** The cascade is itself a discrete memoryless channel from $X$ to $Z$, so its capacity is $C = \max_{p(x)} I(X;Z)$. Fix any input distribution $p(x)$. Since $X \to Y \to Z$ is a Markov chain, the data processing inequality gives two bounds.
+>
+> *First channel.*
+>
+> $$
+> I(X;Z) \le I(X;Y) \le C_1 .
+> $$
+>
+> The second step holds because $I(X;Y)$ is the mutual information across DMC 1 for one particular input distribution, and $C_1$ is the maximum over all of them.
+>
+> *Second channel.*
+>
+> $$
+> I(X;Z) \le I(Y;Z) \le C_2 .
+> $$
+>
+> Here $Y$ is the input of DMC 2. Its distribution $p(y) = \sum_x p(x)p(y|x)$ is one particular input distribution for DMC 2, and $C_2$ is the maximum over all of them.
+>
+> Both bounds hold for every $p(x)$, so they hold for the one that maximizes $I(X;Z)$:
+>
+> $$
+> C = \max_{p(x)} I(X;Z) \le \min(C_1, C_2).
+> $$
+>
+> **(b)** The capacity is exactly $\min(C_1, C_2)$.
+>
+> The relay decodes each block coming out of DMC 1 into a guess $\hat W_1$ of the message, then sends that guess over DMC 2 with a new codeword $\tilde X^n$:
+>
+> $$
+> W \;\to\; X^n \;\xrightarrow{\text{DMC 1}}\; Y^n \;\to\; \hat W_1 \;\to\; \tilde X^n \;\xrightarrow{\text{DMC 2}}\; Z^n \;\to\; \hat W .
+> $$
+>
+> *It can be reached.* Take any $R < \min(C_1, C_2)$. Since $R < C_1$ and $R < C_2$, the channel coding theorem gives each channel a code with $2^{nR}$ codewords and probability of error at most $\epsilon$. The final guess is wrong only if one of the two decoders is wrong:
+>
+> $$
+> \Pr(\hat W \ne W) \;\le\; \Pr(\hat W_1 \ne W) + \Pr(\hat W \ne \hat W_1) \;\le\; 2\epsilon .
+> $$
+>
+> *Nothing more is possible.* The variables $W \to X^n \to Y^n \to \tilde X^n \to Z^n \to \hat W$ form a Markov chain, so by data processing and the lemma of Section 9.2,
+>
+> $$
+> I(W;\hat W) \le I(X^n;Y^n) \le nC_1
+> \qquad\text{and}\qquad
+> I(W;\hat W) \le I(\tilde X^n;Z^n) \le nC_2 .
+> $$
+>
+> The converse of Section 9.2, with $n\min(C_1, C_2)$ in place of $nC$, then gives $R \le \min(C_1, C_2)$.
+>
+> *Why part (a) is not contradicted.* Part (a) is an upper bound and the relay reaches it. A plain cascade can fall short: two BSCs with flip probability $p$ in a row form a BSC with flip probability $2p(1-p)$, which has a smaller capacity. The relay removes the errors of the first channel before the second adds its own.
 
 ---
 
-## 10. Hamming Codes
+## 11. Feedback and Noise with Memory
 
-The channel coding theorem promises good codes but does not hand us one. A useful code must not only have a low error probability. It must also be simple enough to encode and decode efficiently. The search for such codes created the field of coding theory. This section describes its simplest result, the Hamming code, which shows the basic idea behind most codes.
+Two natural ways of going beyond the memoryless channel without feedback turn out to have simple answers. For the exam the results matter more than the proofs.
 
-**Repetition.** The purpose of coding is to add redundancy, so that the message can be recovered even if part of what was sent is corrupted. The most obvious way is to repeat. To send a $1$, send $11111$. To send a $0$, send $00000$. The receiver takes a majority vote, and is wrong only if three or more of the five bits are flipped. This uses five symbols to send one bit, so the rate is $\tfrac15$. Longer repetition codes make the error as small as we like, but the rate goes to zero as well. The code is simple, but not useful.
-
-**Parity checks.** We can do better by combining bits in a smarter way, so that each extra bit checks for an error in some group of message bits. The **parity** of a group of bits says whether it contains an even or an odd number of $1$s. Take a block of $n-1$ message bits and choose one extra bit so that the whole block has an even number of $1$s. If one bit is flipped on the way (or any odd number), the receiver sees an odd count and knows something went wrong. This code *detects* an error. It cannot say where the error is, so it cannot correct it, and it misses an even number of errors altogether.
-
-**The Hamming code.** The next step is to use several parity checks, each covering a different subset of the message bits. The Hamming (7,4) code uses three check bits that cover *overlapping* groups of four message bits. It is easiest to see with a picture. Draw three overlapping circles. They have four regions where circles overlap and three outer regions. Put the four message bits $d_1, \ldots, d_4$ in the overlaps. Then put a check bit $p_1, p_2, p_3$ in each outer region, chosen so that every circle contains an even number of $1$s.
-
-![The Hamming (7,4) code drawn as three overlapping circles. Left: message 1011 with check bits 010 so that every circle has an even number of ones. Right: after one bit is flipped, circles A and C have odd parity and B is even, which identifies the flipped bit.](channel-hamming-venn.svg)
-
-**Decoding.** The receiver recomputes the parity of each circle. If one bit was flipped, exactly the circles that contain that bit become odd. Each of the seven positions lies in a different combination of circles, so the pattern of odd circles points to exactly one bit. The receiver flips it back.
-
-In the figure, circles A and C are odd and B is even. The only bit that lies in A and C but not in B is $d_2$, so $d_2$ is the one that was flipped.
-
-The code has $2^4 = 16$ codewords of block length $7$, so its rate is $\tfrac47$, and it corrects any single error in a block.
-
-> [!note]- The same code as a matrix
-> The book describes this code with linear algebra. All arithmetic is modulo 2, where $1 + 1 = 0$. Write down all seven nonzero binary vectors of length 3 as the columns of a matrix:
-> $$H = \begin{pmatrix} 0&0&0&1&1&1&1 \\ 0&1&1&0&0&1&1 \\ 1&0&1&0&1&0&1 \end{pmatrix}.$$
-> The codewords are the 7-bit vectors $c$ with $Hc = 0$. There are $2^4 = 16$ of them. Each row of $H$ is one parity check: it lists which bits that check covers. $H$ is called the **parity check matrix**.
->
-> *Decoding.* Let $e_i$ be the vector with a $1$ in position $i$ and $0$ elsewhere. If the codeword $c$ is corrupted in position $i$, the receiver gets $r = c + e_i$ and computes
-> $$Hr = H(c + e_i) = Hc + He_i = He_i,$$
-> which is the $i$-th column of $H$. All columns are different, so this names the position of the error. No search over codewords is needed.
->
-> *Why the distance is 3.* The sum of two codewords is again a codeword (the code is **linear**), so the number of positions in which two codewords differ equals the number of $1$s in some nonzero codeword. No codeword has only one or two $1$s, because that would mean one column of $H$ is zero or two columns are equal. So any two codewords differ in at least 3 positions.
->
-> The circles are a picture of the same three checks, with the bits arranged in a different order. In general, using $l$ rows gives a Hamming code with block length $n = 2^l - 1$ and $k = 2^l - l - 1$ message bits, which corrects one error.
-
-**Why it works, in the language of this note.** Any two of the 16 codewords differ in at least 3 positions. The smallest such number is called the **minimum distance** of the code, so here the minimum distance is 3. It measures how far apart the codewords are, and therefore how well they can be told apart at the output. If a codeword is corrupted in one position, it still differs from every other codeword in at least two positions, so it is closer to the true codeword than to any other.
-
-In the cloud picture: the cloud of a codeword is the codeword itself plus its 7 one-flip neighbours, 8 words in total. The 16 clouds do not overlap, and
-
-$$
-16 \times 8 = 128 = 2^7,
-$$
-
-so they fill the space of all 7-bit words exactly, with nothing wasted. This is the packing of Section 5 in miniature.
-
-**How good is it?** Take a BSC with $p = 0.01$ and send 4 message bits.
-
-| Scheme | Rate | Probability that the 4 bits arrive wrong |
-|---|---|---|
-| No coding | $1$ | $\approx 0.039$ |
-| Repeat each bit 3 times | $0.33$ | $\approx 0.0012$ |
-| Hamming (7,4) | $0.57$ | $\approx 0.0020$ |
-
-The Hamming code gives about the same protection as repetition while sending far less redundancy. The capacity of this channel is $1 - H(0.01) \approx 0.92$, so in principle much better is possible.
-
-**Toward capacity.** A Hamming code fixes only one error per block, and a long block is likely to contain more than one. Later codes (Reed-Solomon, BCH) correct several errors per block. Still, to reach capacity on a BSC, a code must correct about $np$ errors in a block of $n$ bits while keeping about $n(1 - H(p))$ of them as message bits, and for decades no practical code came close. Turbo codes (1993) and low-density parity check (LDPC) codes finally did. Both are decoded iteratively: decoders pass their "opinions" about each bit back and forth until they agree. They are used in mobile networks, WiFi and satellite links.
-
----
-
-## 11. Feedback Capacity
+### 11.1 Feedback
 
 Suppose every received symbol is sent back to the sender, immediately and without error. The sender can then choose the next input $X_i$ using both the message $W$ and everything received so far, $Y_1, \ldots, Y_{i-1}$. Can we do better with this **feedback**?
 
@@ -806,24 +1218,17 @@ Write $C_{\text{FB}}$ for the capacity with feedback: the largest rate achievabl
 
 What feedback *can* do is tell the sender what the receiver is still missing. That makes the job much simpler, without changing how much can be sent. The erasure channel of Section 2.5 is the example: with feedback, resending each erased bit until it gets through achieves rate $1-\alpha = C$ with no clever code at all.
 
-> [!note]- Proof: feedback does not increase capacity
-> A code without feedback is a special case of a feedback code (one that ignores the feedback), so $C_{\text{FB}} \ge C$.
->
-> For the other direction we rerun the converse. One step breaks: with feedback, $X_i$ depends on past outputs, so the lemma $I(X^n;Y^n)\le nC$ can no longer be proved the same way. The fix is to bound $I(W;Y^n)$ directly, without going through $X^n$. As before, Fano's inequality and data processing give
-> $$nR = H(W) = H(W|\hat W) + I(W;\hat W) \le 1 + P_e^{(n)}nR + I(W;Y^n).$$
-> Now
-> $$
-> \begin{aligned}
-> I(W; Y^n) &= H(Y^n) - H(Y^n|W) \\
-> &= H(Y^n) - \sum_{i=1}^n H(Y_i | Y_1,\ldots,Y_{i-1}, W) \\
-> &= H(Y^n) - \sum_{i=1}^n H(Y_i | Y_1,\ldots,Y_{i-1}, W, X_i) \\
-> &= H(Y^n) - \sum_{i=1}^n H(Y_i | X_i) \\
-> &\le \sum_{i=1}^n H(Y_i) - \sum_{i=1}^n H(Y_i|X_i) = \sum_{i=1}^n I(X_i;Y_i) \le nC.
-> \end{aligned}
-> $$
-> The third line holds because $X_i$ is a function of $W$ and $Y_1, \ldots, Y_{i-1}$, so adding it to the conditioning changes nothing. The fourth holds because the channel is memoryless: given $X_i$, the output $Y_i$ does not depend on the message or on past outputs.
->
-> Putting the two together, $nR \le 1 + P_e^{(n)}nR + nC$. Dividing by $n$ and letting $n \to \infty$ gives $R \le C$. So $C_{\text{FB}} \le C$.
+**Why feedback cannot help.** A code may always ignore the feedback, so $C_{\text{FB}} \ge C$. For the other direction, rerun the converse of Section 9. One step breaks: with feedback, $X_i$ depends on past outputs, and the bound $I(X^n;Y^n) \le nC$ is no longer true in general (the problem below gives an example). The fix is to bound $I(W;Y^n)$ directly, without going through $X^n$:
+
+$$
+\begin{aligned}
+I(W; Y^n) &= H(Y^n) - \sum_{i=1}^n H(Y_i \mid Y_1,\ldots,Y_{i-1}, W) \\
+&= H(Y^n) - \sum_{i=1}^n H(Y_i \mid X_i) \\
+&\le \sum_{i=1}^n H(Y_i) - \sum_{i=1}^n H(Y_i \mid X_i) \le nC.
+\end{aligned}
+$$
+
+The second line holds because $X_i$ is computed from $W$ and the past outputs, and once $X_i$ is given, a memoryless channel produces $Y_i$ independently of everything earlier. With Fano's inequality this gives $nR \le 1 + P_e^{(n)}nR + nC$ as before, and so $R \le C$.
 
 > [!exercise] HW4 Problem 7: BSC with feedback (book Problem 7.33)
 > Suppose that feedback is used on a binary symmetric channel with parameter $p$. Each time a $Y$ is received, it becomes the next transmission. Thus $X_1$ is Bernoulli($\tfrac12$), $X_2 = Y_1$, $X_3 = Y_2$, ..., $X_n = Y_{n-1}$.
@@ -838,11 +1243,40 @@ What feedback *can* do is tell the sender what the receiver is still missing. Th
 > Write the channel as $Y_i = X_i \oplus Z_i$, where $Z_i$ is the **noise bit**: $Z_i = 1$ (probability $p$) when the channel flips the $i$-th bit, and the $Z_i$ are independent.
 >
 > **(a)** Here $X^n = (X_1, Y_1, \ldots, Y_{n-1})$. Given $X^n$, the only unknown output is $Y_n = Y_{n-1}\oplus Z_n$, so $H(Y^n|X^n) = H(p)$. For the output, $Y_1$ is uniform and each later $Y_i$ adds one fresh noise bit, so $H(Y^n) = 1 + (n-1)H(p)$. Hence
-> $$I(X^n;Y^n) = 1 + (n-2)H(p), \qquad \lim_{n\to\infty}\frac1n I(X^n;Y^n) = H(p).$$
+>
+> $$
+> I(X^n;Y^n) = 1 + (n-2)H(p), \qquad \lim_{n\to\infty}\frac1n I(X^n;Y^n) = H(p).
+> $$
 >
 > **(b)** $H(p) > 1 - H(p)$ whenever $H(p) > \tfrac12$, roughly $0.11 < p < 0.89$. This does not contradict the feedback theorem. $I(X^n;Y^n)$ is large because the inputs are *copies of the outputs*: the sender is feeding the channel's own noise back into it. That is information about the noise, not about a message. What the theorem bounds is $I(W;Y^n)$.
 >
 > **(c)** The message influences only $X_1$, one bit. So $I(W; Y^n) \leq H(W) \le 1$ and the rate $\frac1n I(W;Y^n) \to 0$. The scheme is useless for communication.
+
+### 11.2 Noise with memory
+
+So far the noise started fresh on every use. Suppose instead that the noise symbols depend on each other, while each one separately has the same distribution as before. The result is that this can only help: among all noise processes with the same per-symbol distribution, memoryless noise is the worst. Dependent noise is more predictable, and predictable noise is easier to fight.
+
+> [!exercise] HW4 Problem 5: Channels with memory have higher capacity (book Problem 7.3)
+> Consider a binary symmetric channel with $Y_i = X_i \oplus Z_i$, where $\oplus$ is addition modulo 2 and $X_i, Y_i \in \{0,1\}$. Suppose that the noise bits have constant marginal probabilities $\Pr(Z_i = 1) = p = 1 - \Pr(Z_i = 0)$, but that $Z_1, Z_2, \ldots, Z_n$ are **not necessarily independent**. Assume that $Z^n$ is independent of the input $X^n$. Let $C = 1 - H(p)$. Show that
+>
+> $$
+> \max_{p(x_1, x_2, \ldots, x_n)} I(X_1, X_2, \ldots, X_n;\, Y_1, Y_2, \ldots, Y_n) \geq nC.
+> $$
+
+> [!note]- Solution to Problem 5
+> It is enough to exhibit one input distribution that reaches $nC$. Take $X_1, \ldots, X_n$ i.i.d. Bernoulli($\tfrac{1}{2}$).
+>
+> - *Noise.* Given $X^n$, the only uncertainty in $Y^n$ is the noise: $H(Y^n|X^n) = H(Z^n)$.
+> - *Output.* $Y^n = X^n \oplus Z^n$ where $X^n$ is uniform and independent of $Z^n$. Adding a uniform independent block makes the result uniform, so $H(Y^n) = n$.
+> - *Noise entropy.* $H(Z^n) \le \sum_i H(Z_i) = nH(p)$, with equality only when the $Z_i$ are independent.
+>
+> Therefore
+>
+> $$
+> I(X^n; Y^n) = n - H(Z^n) \geq n - nH(p) = nC.
+> $$
+>
+> When the noise bits are dependent, $H(Z^n) < nH(p)$ and the inequality is strict. Dependent noise is more predictable, and predictable noise is easier to fight. Among all noise with the same per-symbol flip probability, memoryless noise is the worst case.
 
 ---
 
@@ -872,113 +1306,9 @@ Just as important, the simple two-stage design is as good as any design whatsoev
 
 So compression and error protection can be engineered **separately**, with bits as the common interface between them. This is how modern systems are built. A source coder (JPEG, H.265, Opus) compresses data without knowing which channel it will travel over. A channel coder (LDPC or polar codes in WiFi and 5G) protects bits without knowing what they represent. The same network can carry speech, video and files, because all of them are just bits.
 
-> [!note]- Proof: source-channel separation
-> Let $\mathcal{V}$ be the source alphabet and $\hat V^n$ the receiver's reconstruction of the block $V^n$. An error occurs when $\hat V^n \ne V^n$.
->
-> **Achievability ($H < C$).** By the AEP there is a typical set of at most $2^{n(H+\epsilon)}$ source sequences that contains almost all the probability. Encode only those. Any other sequence counts as an error, which adds at most $\epsilon$ to the error probability. Number the typical sequences, which takes $n(H+\epsilon)$ bits, and send the number with a channel code of rate $R = H + \epsilon < C$. By the channel coding theorem the number arrives correctly with probability at least $1 - \epsilon$ for large $n$, and the receiver looks up the sequence with that number. The total error probability is at most $2\epsilon$.
->
-> **Converse ($H > C$ fails).** Take any scheme, one-stage or two-stage: any encoder $X^n(V^n)$ and any decoder $\hat V^n = g(Y^n)$. Then
-> $$
-> \begin{aligned}
-> H &\le \frac{H(V^n)}{n} \\
-> &= \frac1n H(V^n|\hat V^n) + \frac1n I(V^n;\hat V^n) \\
-> &\le \frac1n\bigl(1 + \Pr(\hat V^n \ne V^n)\, n\log|\mathcal{V}|\bigr) + \frac1n I(V^n;\hat V^n) \\
-> &\le \frac1n\bigl(1 + \Pr(\hat V^n \ne V^n)\, n\log|\mathcal{V}|\bigr) + \frac1n I(X^n;Y^n) \\
-> &\le \frac1n + \Pr(\hat V^n \ne V^n)\log|\mathcal{V}| + C .
-> \end{aligned}
-> $$
-> The first line is a property of the entropy rate of a stationary source. The third is Fano's inequality for a block that takes at most $|\mathcal{V}|^n$ values. The fourth is data processing, since $V^n \to X^n \to Y^n \to \hat V^n$ is a Markov chain. The last uses $I(X^n;Y^n) \le nC$ from Section 9. If the error probability goes to $0$ as $n \to \infty$, this leaves $H \le C$.
-
-> [!note]- Where separation needs care
-> The result seems so natural that it is worth saying when it does not apply. The theorem is about the limit of long blocks, with a single sender and a single receiver.
-> - Redundancy already present in the source can be well suited to the channel. English text sent uncompressed over an erasure channel stays readable even with a large share of the letters missing. If the text is compressed first, a few uncorrected errors can ruin everything.
-> - With several senders or receivers sharing a channel, there are examples where separation is not optimal.
+The theorem asks for the source to be recovered exactly. When $H > C$ that is impossible, but the source can still be recovered approximately. How close the reconstruction can be is answered by the same kind of theorem with the rate distortion function in place of the entropy. See [[rate-distortion-theory#6-sending-a-source-over-a-noisy-channel|sending a source over a noisy channel]].
 
 With this result the two basic theorems of information theory are tied together, and each can be summed up in a sentence. Compression works because of the AEP: a source has only about $2^{nH}$ likely sequences, so $H$ bits per symbol are enough to name one. Transmission works because of the joint AEP: the channel output is very likely to be jointly typical with the codeword that was sent, while any other codeword is jointly typical with it only with probability about $2^{-nI}$, so about $2^{nI}$ codewords can be used and still told apart.
-
----
-
-## 13. Further Problems
-
-### 13.1 Processing the output cannot help
-
-> [!exercise] HW4 Problem 2: Preprocessing the output (book Problem 7.1)
-> One is given a communication channel with transition probabilities $p(y|x)$ and channel capacity $C = \max_{p(x)} I(X;Y)$. A helpful statistician preprocesses the output by forming $\tilde{Y} = g(Y)$. He claims that this will strictly improve the capacity.
->
-> **(a)** Show that he is wrong.
->
-> **(b)** Under what conditions does he not strictly decrease the capacity?
-
-> [!note]- Solution to Problem 2
-> **(a)** $X \to Y \to \tilde{Y}$ is a Markov chain ($\tilde Y$ depends on $X$ only through $Y$), so by the data processing inequality $I(X; \tilde{Y}) \leq I(X; Y)$ for every $p(x)$. Taking the maximum over $p(x)$ on both sides, the new capacity is at most $C$. Whatever $g$ computes, the decoder could have computed itself.
->
-> **(b)** The capacity is unchanged when $I(X;\tilde Y) = I(X;Y)$ for a capacity-achieving input distribution. This happens exactly when $X \to \tilde Y \to Y$ is also a Markov chain: $\tilde Y$ keeps everything $Y$ says about $X$. A one-to-one function $g$ is the simplest example.
-
-### 13.2 Noise with memory
-
-> [!exercise] HW4 Problem 5: Channels with memory have higher capacity (book Problem 7.3)
-> Consider a binary symmetric channel with $Y_i = X_i \oplus Z_i$, where $\oplus$ is addition modulo 2 and $X_i, Y_i \in \{0,1\}$. Suppose that the noise bits have constant marginal probabilities $\Pr(Z_i = 1) = p = 1 - \Pr(Z_i = 0)$, but that $Z_1, Z_2, \ldots, Z_n$ are **not necessarily independent**. Assume that $Z^n$ is independent of the input $X^n$. Let $C = 1 - H(p)$. Show that
-> $$\max_{p(x_1, x_2, \ldots, x_n)} I(X_1, X_2, \ldots, X_n;\, Y_1, Y_2, \ldots, Y_n) \geq nC.$$
-
-> [!note]- Solution to Problem 5
-> It is enough to exhibit one input distribution that reaches $nC$. Take $X_1, \ldots, X_n$ i.i.d. Bernoulli($\tfrac{1}{2}$).
->
-> - *Noise.* Given $X^n$, the only uncertainty in $Y^n$ is the noise: $H(Y^n|X^n) = H(Z^n)$.
-> - *Output.* $Y^n = X^n \oplus Z^n$ where $X^n$ is uniform and independent of $Z^n$. Adding a uniform independent block makes the result uniform, so $H(Y^n) = n$.
-> - *Noise entropy.* $H(Z^n) \le \sum_i H(Z_i) = nH(p)$, with equality only when the $Z_i$ are independent.
->
-> Therefore
-> $$I(X^n; Y^n) = n - H(Z^n) \geq n - nH(p) = nC.$$
->
-> When the noise bits are dependent, $H(Z^n) < nH(p)$ and the inequality is strict. Dependent noise is more predictable, and predictable noise is easier to fight. Among all noise with the same per-symbol flip probability, memoryless noise is the worst case.
-
-### 13.3 Binary multiplier channel
-
-> [!exercise] HW4 Problem 6: Binary multiplier channel (book Problem 7.23)
-> **(a)** Consider the channel $Y = XZ$, where $X$ and $Z$ are independent binary random variables that take on values $0$ and $1$. $Z$ is Bernoulli($\alpha$), that is, $\Pr(Z = 1) = \alpha$. Find the capacity of this channel and the maximizing distribution on $X$.
->
-> **(b)** Now suppose that the receiver can observe $Z$ as well as $Y$. What is the capacity?
-
-> [!note]- Solution to Problem 6
-> **(a)** If $X=0$ then $Y=0$. If $X=1$ then $Y = Z$. This is a Z-channel in which input $1$ gets through with probability $\alpha$. Let $\pi = \Pr(X=1)$.
->
-> - *Noise.* $H(Y|X) = \pi H(\alpha)$.
-> - *Output.* $\Pr(Y=1) = \alpha\pi$, so $H(Y) = H(\alpha\pi)$.
->
-> $$I(X;Y) = H(\alpha\pi) - \pi H(\alpha).$$
-> Setting the derivative to zero gives $\log\frac{1-\alpha\pi}{\alpha\pi} = \frac{H(\alpha)}{\alpha}$. Solving for $\pi$, the maximizing distribution is
-> $$\Pr(X=1) = \pi^* = \frac{1}{\alpha\bigl(1 + 2^{H(\alpha)/\alpha}\bigr)},$$
-> and substituting back,
-> $$C = \log\Bigl(1 + 2^{-H(\alpha)/\alpha}\Bigr).$$
-> *Check.* For $\alpha = \tfrac12$ this gives $\pi^* = \tfrac25$ and $C = \log(1+\tfrac14) = \log 5 - 2$, matching the Z-channel of Section 2.6.
->
-> **(b)** Now the receiver knows $Z$. When $Z = 0$, $Y=0$ whatever was sent, and nothing gets through. When $Z = 1$, $Y = X$ exactly. So
-> $$I(X;Y,Z) = I(X;Y|Z) = \alpha H(X) \le \alpha,$$
-> and $C = \alpha$ with a uniform input. With $Z$ visible, the channel behaves like an erasure channel with erasure probability $1-\alpha$.
-
-### 13.4 Joint typicality for three variables
-
-> [!exercise] HW4 Problem 8: Joint typicality for three variables
-> Let $(X_i, Y_i, Z_i)$ be i.i.d. according to $p(x,y,z)$. The **empirical entropy** of a sequence is $-\frac1n\log p(x^n)$, its surprise per symbol. We say that $(x^n, y^n, z^n)$ is jointly typical, written $(x^n, y^n, z^n) \in A_\epsilon^{(n)}$, if the empirical entropies of all seven combinations ($X$, $Y$, $Z$, the three pairs, and the triple) are within $\epsilon$ of their true values. For example,
-> $$\Bigl|-\tfrac1n \log p(x^n, y^n) - H(X,Y)\Bigr| < \epsilon \qquad\text{and}\qquad \Bigl|-\tfrac1n \log p(x^n, y^n, z^n) - H(X,Y,Z)\Bigr| < \epsilon .$$
->
-> Now suppose that $(\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n)$ is drawn according to $p(x^n)\,p(y^n)\,p(z^n)$. That is, the three sequences have the same marginals as $p(x^n, y^n, z^n)$ but are **independent**. Find (bounds on) $\Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr)$ in terms of the entropies $H(X)$, $H(Y)$, $H(Z)$, $H(X,Y)$, $H(X,Z)$, $H(Y,Z)$ and $H(X,Y,Z)$.
-
-> [!note]- Solution to Problem 8
-> Use the same count as for pairs in the joint AEP (Section 7).
->
-> - There are about $2^{nH(X,Y,Z)}$ jointly typical triples.
-> - Under independent sampling, each of them has probability about $2^{-nH(X)}\cdot 2^{-nH(Y)}\cdot 2^{-nH(Z)}$.
->
-> Multiplying,
-> $$\Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr) \doteq 2^{-n[H(X)+H(Y)+H(Z) - H(X,Y,Z)]},$$
-> where $\doteq$ means equality up to terms of order $\epsilon$ in the exponent.
->
-> *As bounds.* Using the exact limits in the definition of typicality (each probability is within a factor $2^{\pm n\epsilon}$ of its nominal value), with $T = H(X)+H(Y)+H(Z)-H(X,Y,Z)$,
-> $$(1-\epsilon)\,2^{-n(T + 4\epsilon)} \;\le\; \Pr\bigl((\tilde{X}^n, \tilde{Y}^n, \tilde{Z}^n) \in A_\epsilon^{(n)}\bigr) \;\le\; 2^{-n(T - 4\epsilon)},$$
-> where the lower bound holds for large $n$. Only the three single entropies and the triple entropy appear. The pair entropies are part of the definition of typicality but do not enter the answer.
->
-> The exponent $H(X)+H(Y)+H(Z)-H(X,Y,Z)$ is the relative entropy (KL divergence) between the true joint distribution and the product of its marginals. It measures how far the three variables are from independent. For two variables it reduces to $I(X;Y)$.
 
 ---
 
@@ -993,12 +1323,18 @@ With this result the two basic theorems of information theory are tied together,
 | BEC | $C = 1 - \alpha$ |
 | Z-channel (flip probability $\tfrac12$) | $C = \log 5 - 2 \approx 0.322$, at $\Pr(X=1)=\tfrac25$ |
 | Weakly symmetric channel | $C = \log \lvert\mathcal{Y}\rvert - H(\text{row})$, uniform input |
+| Additive noise mod $m$ | $C = \log m - H(Z)$, uniform input |
+| Sum of channels | $2^C = 2^{C_1} + 2^{C_2}$ |
+| Optimality check | $D(p(y \mid x)\,\Vert\,p^*(y)) = C$ for every input in use, $\le C$ for the others |
 | Properties | $0 \le C \le \min\{\log\lvert\mathcal{X}\rvert, \log\lvert\mathcal{Y}\rvert\}$; $I(X;Y)$ is continuous and concave in $p(x)$ |
 | Rate of a code | $R = \frac{\log M}{n}$ message bits per channel use, so $M = 2^{nR}$ |
 | Joint AEP | true pair: jointly typical with probability $\to 1$; independent pair: about $2^{-nI(X;Y)}$ |
 | Achievability | $R < C \Rightarrow$ codes exist with error $\to 0$ |
 | Converse | error $\to 0 \Rightarrow R \leq C$; in general $P_e^{(n)} \ge 1 - \frac{C}{R} - \frac{1}{nR}$ |
+| Processing the output | $\tilde Y = g(Y)$ cannot raise the capacity |
+| Cascade of two channels | $C \le \min(C_1, C_2)$, with equality if a relay decodes and re-encodes |
 | Feedback | $C_{\text{FB}} = C$ for DMCs |
+| Noise with memory | capacity at least that of memoryless noise with the same per-symbol distribution |
 | Source-channel separation | reliable if $H < C$, impossible if $H > C$ |
 
 The main ideas in one paragraph: capacity is the logarithm of the number of distinguishable inputs, per channel use. Noise spreads each codeword into a cloud of about $2^{nH(Y|X)}$ possible outputs. Reliable decoding needs non-overlapping clouds, and about $2^{nI(X;Y)}$ of them fit among the $2^{nH(Y)}$ typical outputs. Random coding with jointly typical decoding shows that this many can actually be packed, and Fano's inequality shows that no code can pack more. The best input distribution turns $I(X;Y)$ into the capacity $C$.
