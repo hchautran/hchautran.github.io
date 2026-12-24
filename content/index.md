@@ -40,6 +40,13 @@ lastmod: 2026-04-02
 ## 📰 News
 
 <div class="news-list">
+  <div class="news-item" data-type="paper">
+    <div class="news-left">
+      <span class="news-year">2026</span>
+      <span class="news-tag">ICLR</span>
+    </div>
+    <span class="news-content">Our work <a href="https://openreview.net/forum?id=B30R0qi7Dj">SparseSAM: Structured Sparsification of Activations in Segment Anything Models</a> was accepted at <strong>ICLR 2027</strong>.</span>
+  </div>
   <div class="news-item" data-type="internship">
     <div class="news-left">
       <span class="news-year">2026</span>
@@ -80,6 +87,14 @@ lastmod: 2026-04-02
 ---
 
 ## 📚 Publications
+
+<div class="pub-card">
+  <div class="pub-venues">
+    <span class="venue-badge iclr">ICLR</span>
+  </div>
+  <p class="pub-title"><a href="https://openreview.net/forum?id=B30R0qi7Dj">SparseSAM: Structured Sparsification of Activations in Segment Anything Models</a></p>
+  <p class="pub-authors"><u><strong>Hoai-Chau Tran*</strong></u>, Chi H Nguyen, Duy Minh Ho Nguyen, Mathias Niepert, Fan Lai, & Khoa D Doan (2027).</p>
+</div>
 
 <div class="pub-card">
   <div class="pub-venues">
@@ -321,6 +336,11 @@ You'll also find my [notes](notes/) here - continuously evolving as I learn and 
 .venue-badge.neurips {
   background: #e8f5e8;
   color: #2e7d32;
+}
+
+.venue-badge.iclr {
+  background: #f3e5f5;
+  color: #6a1b9a;
 }
 
 .venue-badge.workshop {
